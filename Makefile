@@ -37,12 +37,12 @@ test: $(TARGET)
 	for infile in testcases/*-input.txt; do \
 		outfile=$${infile%-input.txt}-output.txt; \
 		name=$$(basename "$$infile" -input.txt); \
-		if ./$(TARGET) < "$$infile" | diff -u "$$outfile" - > /dev/null; then \
+		if ./$(TARGET) < "$$infile" | diff --strip-trailing-cr -u "$$outfile" - > /dev/null; then \
 			echo "[PASS] $$name"; \
 			passed=$$((passed + 1)); \
 		else \
 			echo "[FAIL] $$name"; \
-			./$(TARGET) < "$$infile" | diff -u "$$outfile" -; \
+			./$(TARGET) < "$$infile" | diff --strip-trailing-cr -u "$$outfile" -; \
 			failed=$$((failed + 1)); \
 		fi; \
 	done; \
