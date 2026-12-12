@@ -1,6 +1,6 @@
 #include "algorithms.hpp"
 
-void run_fcfs(const SimulationInput &input, SimulationResult &result)
+void run_fcfs(const SimulationInput &input, SimulationResult &res)
 {
     int n = (int)input.processes.size();
     std::vector<int> remaining(n);
@@ -13,7 +13,7 @@ void run_fcfs(const SimulationInput &input, SimulationResult &result)
     int time = 0;
     int completed = 0;
 
-    while (completed < n && time < result.last_instant)
+    while (completed < n && time < res.last_instant)
     {
         int picked = -1;
         for (int i = 0; i < n; i++)
@@ -32,15 +32,15 @@ void run_fcfs(const SimulationInput &input, SimulationResult &result)
             continue;
         }
 
-        while (remaining[picked] > 0 && time < result.last_instant)
+        while (remaining[picked] > 0 && time < res.last_instant)
         {
-            result.timeline[picked][time] = '*';
+            res.timeline[picked][time] = '*';
             remaining[picked]--;
             time++;
         }
 
         done[picked] = true;
         completed++;
-        result.finish_time[picked] = time;
+        res.finish_time[picked] = time;
     }
 }
