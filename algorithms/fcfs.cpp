@@ -1,15 +1,17 @@
 #include "algorithms.hpp"
 
+using namespace std;
+
 void run_fcfs(const SimulationInput &input, SimulationResult &res)
 {
     int n = (int)input.processes.size();
-    std::vector<int> remaining(n);
+    vector<int> remaining(n);
     for (int i = 0; i < n; i++)
     {
         remaining[i] = input.processes[i].service;
     }
 
-    std::vector<bool> done(n, false);
+    vector<bool> done(n, false);
     int time = 0;
     int completed = 0;
 
