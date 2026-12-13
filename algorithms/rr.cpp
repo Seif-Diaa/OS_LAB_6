@@ -2,35 +2,32 @@
 #include <algorithm>
 #include <queue>
 
+using namespace std;
+
 void run_rr(const SimulationInput &input, int quantum, SimulationResult &res)
 {
     int n = (int)input.processes.size();
-    std::vector<int> remaining(n);
+    vector<int> remaining(n);
     for (int i = 0; i < n; i++)
     {
         remaining[i] = input.processes[i].service;
     }
 
-    std::vector<bool> done(n, false);
-    std::queue<int> ready;
+    vector<bool> done(n, false);
+    queue<int> ready;
 
-    std::vector<int> order(n);
+    vector<std::pair<int, int>> order(n);
     for (int i = 0; i < n; i++)
-    order[i];
-
-    std::sort(order.begin(), order.end(), [&](int a, int b) {
-        if (input.processes[a].arrival != input.processes[b].arrival)
-            return input.processes[a].arrival < input.processes[b].arrival;
-        return a < b;
-    });
+        order[i] = {input.processes[i].arrival, i};
+    sort(order.begin(), order.end());
 
     int time = 0;
     int completed = 0;
     int next = 0;
 
-    while (next < n && input.processes[order[next]].arrival <= time)
+    while (next < n && input.processes[order[next].second].arrival <= time)
     {
-        ready.push(order[next]);
+        ready.push(order[next].second);
         next++;
     }
 
@@ -39,9 +36,9 @@ void run_rr(const SimulationInput &input, int quantum, SimulationResult &res)
         if (ready.empty())
         {
             time++;
-            while (next < n && input.processes[order[next]].arrival <= time)
+            while (next < n && input.processes[order[next].second].arrival <= time)
             {
-                ready.push(order[next]);
+                ready.push(order[next].second);
                 next++;
             }
             continue;
@@ -50,16 +47,16 @@ void run_rr(const SimulationInput &input, int quantum, SimulationResult &res)
         int current = ready.front();
         ready.pop();
 
-        int slice = std::min(quantum, remaining[current]);
+        int slice = min(quantum, remaining[current]);
         for (int k = 0; k < slice && time < res.last_instant; k++)
         {
             res.timeline[current][time] = '*';
             remaining[current]--;
             time++;
 
-            while (next < n && input.processes[order[next]].arrival <= time)
+            while (next < n && input.processes[order[next].second].arrival <= time)
             {
-                ready.push(order[next]);
+                ready.push(order[next].second);
                 next++;
             }
         }
@@ -72,7 +69,7 @@ void run_rr(const SimulationInput &input, int quantum, SimulationResult &res)
         }
         else
         {
-            ready.push(current);  
+            ready.push(current);
         }
     }
 
