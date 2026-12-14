@@ -1,5 +1,4 @@
 #include "algorithms.hpp"
-
 #include <queue>
 
 using namespace std;
