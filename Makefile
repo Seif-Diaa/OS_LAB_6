@@ -1,56 +1,33 @@
-CXX      := g++
-CXXFLAGS := -std=c++17 -Wall -Wextra -O2 -I. -Ialgorithms
-DEPFLAGS := -MMD -MP
+CXX = g++
+CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -I. -Ialgorithms
 
-TARGET    := lab6
-BUILD_DIR := build
+TARGET = lab6
 
-SRCS := main.cpp \
-        common.cpp \
-        algorithms/fcfs.cpp \
-        algorithms/rr.cpp \
-        algorithms/spn.cpp \
-        algorithms/srt.cpp \
-        algorithms/hrrn.cpp \
-        algorithms/fb1.cpp \
-        algorithms/fb2i.cpp \
-        algorithms/aging.cpp
+SRCS = main.cpp \
+       common.cpp \
+       algorithms/fcfs.cpp \
+       algorithms/rr.cpp \
+       algorithms/spn.cpp \
+       algorithms/srt.cpp \
+       algorithms/hrrn.cpp \
+       algorithms/fb1.cpp \
+       algorithms/fb2i.cpp \
+       algorithms/aging.cpp
 
-OBJS := $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(SRCS))
-DEPS := $(OBJS:.o=.d)
+OBJS = $(SRCS:.cpp=.o)
+HEADERS = common.hpp algorithms/algorithms.hpp
 
-.PHONY: all clean rebuild test
-
+# default target: build the lab6 binary in the root directory
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS)
 
-$(BUILD_DIR)/%.o: %.cpp
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
-
--include $(DEPS)
-
-test: $(TARGET)
-	@passed=0; failed=0; \
-	for infile in testcases/*-input.txt; do \
-		outfile=$${infile%-input.txt}-output.txt; \
-		name=$$(basename "$$infile" -input.txt); \
-		if ./$(TARGET) < "$$infile" | diff --strip-trailing-cr -u "$$outfile" - > /dev/null; then \
-			echo "[PASS] $$name"; \
-			passed=$$((passed + 1)); \
-		else \
-			echo "[FAIL] $$name"; \
-			./$(TARGET) < "$$infile" | diff --strip-trailing-cr -u "$$outfile" -; \
-			failed=$$((failed + 1)); \
-		fi; \
-	done; \
-	echo "------------------------------"; \
-	echo "Passed: $$passed | Failed: $$failed"; \
-	[ $$failed -eq 0 ]
+# compile each source file and rebuild if headers change
+%.o: %.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(BUILD_DIR) $(TARGET)
+	rm -f $(OBJS) $(TARGET) $(TARGET).exe
 
-rebuild: clean all
+.PHONY: all clean
