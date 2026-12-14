@@ -1,11 +1,5 @@
 #include "algorithms.hpp"
-#include <algorithm>
 #include <queue>
-
-using namespace std;
-
-#include <queue>
-
 using namespace std;
 
 void run_rr(const SimulationInput &input, int quantum, SimulationResult &res)
